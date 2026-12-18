@@ -8,6 +8,6 @@ interface UseAuthStore {
 }
 
 export const useAuthState = create<UseAuthStore>((set) => ({
-  authState: "verify",
+  authState: "login",
   setAuthState: (authState) => set({ authState }),
 }));

@@ -12,7 +12,7 @@ import { RegisterUserDto } from './dto/registerUserDto';
 import { UserAgent } from 'src/common/decorators/user-agent.decorator';
 import { UAParser } from 'ua-parser-js';
 import { SessionHelper } from './session-helper';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { Cookie } from 'src/common/decorators/cookie.decorator';
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { User } from 'src/common/decorators/user.decorator';
@@ -31,7 +31,8 @@ export class AuthController {
 
   @Post('verify-otp')
   async verifyOtp(
-    @Body() req: { email: string; otp: string; fingerprint: string },
+    @Body() body: { email: string; otp: string; fingerprint: string },
+    @Req() req: Request,
     @UserAgent() userAgent: string,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -40,9 +41,9 @@ export class AuthController {
     const userAgentParsed = new UAParser(userAgent).getResult();
 
     const data = await this.authService.verifyOTP(
-      req.email,
-      req.otp,
-      req.fingerprint,
+      body.email,
+      body.otp,
+      body.fingerprint,
       ipAddress,
       location.country || 'Unknown',
       location.city || 'Unknown',
@@ -63,7 +64,8 @@ export class AuthController {
 
   @Post('login')
   async login(
-    @Body() req: { email: string; password: string; fingerprint: string },
+    @Body() body: { email: string; password: string; fingerprint: string },
+    @Req() req: Request,
     @UserAgent() userAgent: string,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -72,9 +74,9 @@ export class AuthController {
     const userAgentParsed = new UAParser(userAgent).getResult();
 
     const data = await this.authService.login(
-      req.email,
-      req.password,
-      req.fingerprint,
+      body.email,
+      body.password,
+      body.fingerprint,
       ipAddress,
       location.country || 'Unknown',
       location.city || 'Unknown',

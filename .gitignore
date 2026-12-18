@@ -3,6 +3,8 @@ dist
 node_modules
 build
 generated/prisma
+.next
+/frontend/.next
 
 # Logs
 logs

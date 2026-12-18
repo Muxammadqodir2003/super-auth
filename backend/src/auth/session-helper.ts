@@ -1,17 +1,24 @@
 import { Injectable } from '@nestjs/common';
+import type { Request } from 'express';
 import * as geoip from 'geoip-lite';
 
 @Injectable()
 export class SessionHelper {
   // IP manzilni aniqlash (Proxy/Cloudflare'ni ham hisobga olgan holda)
-  getIpAddress(req: any): string {
-    const forwarded = req.headers['x-forwarded-for'];
+  getIpAddress(req?: Request): string {
+    const forwarded =
+      req?.headers?.['x-forwarded-for'] || req?.headers?.['x-real-ip'];
     if (forwarded) {
       return typeof forwarded === 'string'
-        ? forwarded.split(',')[0]
+        ? forwarded.split(',')[0].trim()
         : forwarded[0];
     }
-    return req.ip || req.connection?.remoteAddress || '127.0.0.1';
+    return (
+      req?.ip ||
+      req?.socket?.remoteAddress ||
+      req?.connection?.remoteAddress ||
+      '127.0.0.1'
+    );
   }
 
   // IP bo'yicha joylashuvni aniqlash
