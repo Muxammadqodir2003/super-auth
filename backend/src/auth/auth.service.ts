@@ -33,11 +33,13 @@ export class AuthService {
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    console.log(otp);
     await this.mailService.sendOtpCode(data.email, data.firstName, otp);
     await this.redisClient.set(`otp:${data.email}`, otp, 'EX', 60 * 5);
 
-    const passwordHash = await argon.hash(data.password);
-    const userData = { ...data, passwordHash };
+    const { password, ...rest } = data;
+    const passwordHash = await argon.hash(password);
+    const userData = { ...rest, passwordHash };
     await this.redisClient.set(
       `user:${data.email}`,
       JSON.stringify(userData),
@@ -45,7 +47,7 @@ export class AuthService {
       60 * 5,
     );
 
-    return { message: 'Otp has been sent to your email' };
+    return { email: data.email, message: 'Otp has been sent to your email' };
   }
 
   async verifyOTP(
