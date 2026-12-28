@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import QueryProvider from "@/components/providers/query.provider";
 import { ChildProps } from "@/types";
+import AuthProvider from "@/components/providers/auth.provider";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-geist-sans",
@@ -19,10 +20,9 @@ export default function RootLayout({ children }: ChildProps) {
   return (
     <html lang="en" className={`${spaceGrotesk.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-
         <QueryProvider>
-          <Toaster position="top-right" />
-          {children}
+          <AuthProvider>{children}</AuthProvider>
+          <Toaster position="top-right" theme="dark" />
         </QueryProvider>
       </body>
     </html>

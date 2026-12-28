@@ -21,12 +21,24 @@ import {
 } from "@/components/ui/input-otp";
 import { verifySchema } from "@/lib/validation";
 import { useAuthState } from "@/store/useAuthState";
+import { Loader2 } from "lucide-react";
+import { axiosClient } from "@/http";
+import { useEmailStore } from "@/store/useEmail";
+import { toast } from "sonner";
+import { useUser } from "@/store/useUser";
+import { IUser } from "@/types";
+import { setToken } from "@/lib/token";
+import { useRouter } from "next/navigation";
 
 const otpSlotClassName =
   "size-11 text-base font-semibold bg-[#242f3d] border-white/10 text-white data-[active=true]:border-[#5288c1] data-[active=true]:ring-[#5288c1]/40";
 
 const Verify = () => {
+  const router = useRouter();
+
   const { setAuthState } = useAuthState();
+  const email = useEmailStore((s) => s.email);
+  const { setUser } = useUser();
 
   const form = useForm<z.infer<typeof verifySchema>>({
     resolver: zodResolver(verifySchema),
@@ -36,7 +48,32 @@ const Verify = () => {
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: async (data: z.infer<typeof verifySchema>) => {},
+    mutationFn: async (otpData: z.infer<typeof verifySchema>) => {
+      const { data } = await axiosClient.post<{
+        user: IUser;
+        accessToken: string;
+        refreshToken: string;
+      }>("/auth/verify-otp", {
+        email,
+        otp: otpData.otp,
+        fingerprint: "test",
+      });
+      console.log(data);
+      return data;
+    },
+    onSuccess: ({
+      user,
+      accessToken,
+    }: {
+      user: IUser;
+      accessToken: string;
+      refreshToken: string;
+    }) => {
+      toast.success("User has been successfully verified");
+      setUser(user);
+      setToken({ accessToken: accessToken });
+      router.replace("/");
+    },
   });
 
   function onSubmit(data: z.infer<typeof verifySchema>) {
@@ -62,6 +99,7 @@ const Verify = () => {
               </FieldLabel>
               <InputOTP
                 id="otp"
+                disabled={isPending}
                 maxLength={6}
                 pattern={REGEXP_ONLY_DIGITS}
                 value={field.value}
@@ -105,7 +143,7 @@ const Verify = () => {
           disabled={isPending}
           className="w-full bg-[#5288c1] hover:bg-[#467ab3] text-white font-medium rounded-lg transition-colors duration-200"
         >
-          Verify
+          {isPending ? <Loader2 className="animate-spin" /> : "Verify"}
         </Button>
       </FieldGroup>
     </form>
