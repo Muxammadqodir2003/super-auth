@@ -5,6 +5,9 @@ import { Toaster } from "sonner";
 import QueryProvider from "@/components/providers/query.provider";
 import { ChildProps } from "@/types";
 import AuthProvider from "@/components/providers/auth.provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/helpers/app-sidebar";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-geist-sans",
@@ -21,7 +24,14 @@ export default function RootLayout({ children }: ChildProps) {
     <html lang="en" className={`${spaceGrotesk.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <QueryProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <TooltipProvider>
+              <SidebarProvider>
+                <AppSidebar />
+                <SidebarInset className="min-w-0">{children}</SidebarInset>
+              </SidebarProvider>
+            </TooltipProvider>
+          </AuthProvider>
           <Toaster position="top-right" theme="dark" />
         </QueryProvider>
       </body>
