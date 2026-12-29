@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/store/useUser";
 import { setToken } from "@/lib/token";
 import { IUser } from "@/types";
+import { getFingerprint } from "@/lib/fingerprint";
 
 const Login = () => {
   const router = useRouter();
@@ -38,11 +39,12 @@ const Login = () => {
 
   const { mutate, isPending } = useMutation({
     mutationFn: async (userData: z.infer<typeof loginSchema>) => {
+      const { visitorId } = await getFingerprint();
       const { data } = await axiosClient.post<{
         user: IUser;
         accessToken: string;
         refreshToken: string;
-      }>("/auth/login", userData);
+      }>("/auth/login", { ...userData, fingerprint: visitorId });
       return data;
     },
     onSuccess: ({

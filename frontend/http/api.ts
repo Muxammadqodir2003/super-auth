@@ -1,5 +1,6 @@
 import axios from "axios";
 import { BASE_URL } from ".";
+import { getToken, setToken } from "@/lib/token";
 
 const $api = axios.create({
   withCredentials: true,
@@ -7,7 +8,7 @@ const $api = axios.create({
 });
 
 $api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken");
+  const token = getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -20,12 +21,12 @@ $api.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
-    if (error.response.status === 401 && !originalRequest._isRetry) {
+    if (error.response?.status === 401 && !originalRequest._isRetry) {
       originalRequest._isRetry = true;
 
       try {
         const { data } = await $api.post("/auth/refresh");
-        localStorage.setItem("accessToken", data.accessToken);
+        setToken({ accessToken: data.accessToken });
         return $api.request(originalRequest);
       } catch {
         console.log("Not authorized");

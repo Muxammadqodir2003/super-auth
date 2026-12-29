@@ -29,6 +29,7 @@ import { useUser } from "@/store/useUser";
 import { IUser } from "@/types";
 import { setToken } from "@/lib/token";
 import { useRouter } from "next/navigation";
+import { getFingerprint } from "@/lib/fingerprint";
 
 const otpSlotClassName =
   "size-11 text-base font-semibold bg-[#242f3d] border-white/10 text-white data-[active=true]:border-[#5288c1] data-[active=true]:ring-[#5288c1]/40";
@@ -49,6 +50,7 @@ const Verify = () => {
 
   const { mutate, isPending } = useMutation({
     mutationFn: async (otpData: z.infer<typeof verifySchema>) => {
+      const { visitorId } = await getFingerprint();
       const { data } = await axiosClient.post<{
         user: IUser;
         accessToken: string;
@@ -56,9 +58,8 @@ const Verify = () => {
       }>("/auth/verify-otp", {
         email,
         otp: otpData.otp,
-        fingerprint: "test",
+        fingerprint: visitorId,
       });
-      console.log(data);
       return data;
     },
     onSuccess: ({

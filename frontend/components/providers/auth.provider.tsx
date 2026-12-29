@@ -1,6 +1,7 @@
 "use client";
 
 import $api from "@/http/api";
+import { getFingerprint } from "@/lib/fingerprint";
 import { getToken, removeToken, setToken } from "@/lib/token";
 import { useUser } from "@/store/useUser";
 import { ChildProps, IUser } from "@/types";
@@ -11,11 +12,13 @@ import { toast } from "sonner";
 const AuthProvider = ({ children }: ChildProps) => {
   const router = useRouter();
   const { setUser } = useUser();
-  const token = getToken();
 
   const checkAuth = async () => {
+    const { visitorId } = await getFingerprint();
     try {
-      const { data } = await $api.post("/auth/refresh");
+      const { data } = await $api.post("/auth/refresh", {
+        fingerprint: visitorId,
+      });
       setToken({ accessToken: data.accessToken });
       setUser(data.user);
     } catch (error) {
@@ -26,12 +29,13 @@ const AuthProvider = ({ children }: ChildProps) => {
   };
 
   useEffect(() => {
+    const token = getToken();
     if (token) {
       checkAuth();
     } else {
       router.push("/auth");
     }
-  }, [token]);
+  }, []);
 
   return <div>{children}</div>;
 };
